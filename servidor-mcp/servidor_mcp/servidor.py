@@ -44,7 +44,8 @@ VERSAO_DO_SERVIDOR = "1.0.0"
 URI_DA_POLITICA = "politica://uso"
 
 VALIDADE_DO_REQUEST_STATE = timedelta(minutes=10)
-CHAVE_DA_ESCOLHA = "escolha_de_sala"
+# Mesma chave dos exemplos/wire (03, 04 e 11), para que o corpo de 04-tools-call-retry.json funcione como está.
+CHAVE_DA_ESCOLHA = "__main__:escolha_de_sala"
 CAMPO_DA_ESCOLHA = "sala"
 MENSAGEM_DA_ESCOLHA = "A sala pedida esta ocupada nesse intervalo. Escolha uma alternativa."
 VERSAO_DO_ESTADO = 1

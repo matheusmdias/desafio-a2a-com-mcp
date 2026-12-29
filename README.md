@@ -75,7 +75,7 @@ O servidor MCP registra cada request em duas linhas. A primeira chega antes de q
 14:57:48.545 servidor-mcp <- method=tools/list id=1 traceparent=00-8a91dd2059954255415a0138889f7302-0e86728ad684cba1-01 clientCapabilities={"elicitation":{"form":{}}}
 14:57:48.597 servidor-mcp <- method=tools/call id=6 traceparent=00-8a91dd2059954255415a0138889f7302-a15af91889b005b6-01 name=reservar_sala clientCapabilities={"elicitation":{"form":{}}}
 14:57:48.598 servidor-mcp -> id=6 http=200 resultType=input_required requestState=#7e8f95bcb84a
-14:57:48.603 servidor-mcp <- method=tools/call id=7 traceparent=00-8a91dd2059954255415a0138889f7302-4185ba014bfb55e4-01 name=reservar_sala clientCapabilities={"elicitation":{"form":{}}} inputResponses=escolha_de_sala requestState=#7e8f95bcb84a
+14:57:48.603 servidor-mcp <- method=tools/call id=7 traceparent=00-8a91dd2059954255415a0138889f7302-4185ba014bfb55e4-01 name=reservar_sala clientCapabilities={"elicitation":{"form":{}}} inputResponses=__main__:escolha_de_sala requestState=#7e8f95bcb84a
 ```
 
 - `<-` traz o método, o id, o `traceparent` do `_meta` (ou `-`), o alvo, as capabilities declaradas e, no retry, a chave de `inputResponses`.
@@ -127,7 +127,7 @@ retry "$ESTADO" | curl -s http://localhost:7301/mcp "${MCP[@]}" -d @- | python3 
 corpo exemplos/wire/06-erro-32021-sem-elicitation.json | curl -s -w '\nHTTP %{http_code}\n' http://localhost:7301/mcp "${MCP[@]}" -d @-
 ```
 
-A chave de `inputRequests` é atribuída pelo servidor e vale `escolha_de_sala`. O `04-tools-call-retry.json` do starter traz a chave que o servidor de referência gerou (`__main__:escolha_de_sala`), por isso o retry acima usa a chave que veio na resposta.
+A chave de `inputRequests` é atribuída pelo servidor e vale `__main__:escolha_de_sala`, a mesma dos `exemplos/wire/` (03, 04 e 11): o corpo do `04-tools-call-retry.json` funciona como está, trocando só o `requestState`. O agente não depende do texto da chave: ele devolve a que veio na resposta.
 
 ## Onde a ponte acontece
 
@@ -198,7 +198,7 @@ As reservas ficam em memória, então depois de um restart do servidor as altern
 
 - `mcp` 2.4.x exige Python 3.11+: o METADATA declara `Requires-Python: >=3.11`, e as notas da 2.4.0 falam em *"dropping Python 3.10"*. O enunciado cita 3.10+. O uv resolve isso, e o validador continua rodando no Python 3.10+ do sistema.
 - O SDK prefixa os erros de tool com `Error executing tool <nome>:`, o que o enunciado aceita. O agente repassa o texto como veio.
-- Há diferenças cosméticas em relação a `exemplos/wire/` que vêm da versão do SDK. O 2.4.1 não emite os `title` que o pydantic gera nos schemas e serializa o bloco de texto compacto, sem indentação. A chave do `inputRequests` é `escolha_de_sala` (o exemplo traz `__main__:escolha_de_sala`, a do SDK de referência), e a mensagem do -32021 cita a tool. O enunciado não fixa nenhum desses textos.
+- Há diferenças cosméticas em relação a `exemplos/wire/` que vêm da versão do SDK. O 2.4.1 não emite os `title` que o pydantic gera nos schemas e serializa o bloco de texto compacto, sem indentação. A chave do `inputRequests` é a mesma dos exemplos (`__main__:escolha_de_sala`), e a mensagem do -32021 cita a tool. O enunciado não fixa nenhum desses textos.
 - O -32602 de `requestState` inválido sai com HTTP 200. A tabela de status do transporte (`ERROR_CODE_HTTP_STATUS`) avisa: *"a handler's error with one of those codes is sent with 200"*. O enunciado só exige HTTP 400 para `_meta` incompleto e para o -32021, e esses dois saem com 400.
 
 ## Saída do validador
@@ -206,7 +206,7 @@ As reservas ficam em memória, então depois de um restart do servidor as altern
 Última execução, com os dois processos recém-iniciados:
 
 ```
-trace-id desta execucao: 8a91dd2059954255415a0138889f7302
+trace-id desta execucao: 8df6339bdabdd8c6ce4abf978c83e15e
 procure esse valor no stderr do servidor MCP para conferir a propagacao do traceparent.
 
 PASS 01 tools/list traz as tres tools
